@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GI Clinical Reasoning App</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --text: #1a2332;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-light: #818cf8;
+      --accent-2: #eef2ff;
+      --ok: #059669;
+      --ok-light: #d1fae5;
+      --warn: #d97706;
+      --warn-light: #fef3c7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 30px -4px rgba(0, 0, 0, 0.1), 0 20px 40px -8px rgba(0, 0, 0, 0.06);
+      --radius: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-heading: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    body { padding: 12px; }
+    .app { max-width: 900px; margin: 0 auto; }
+    .hero, .card, .activity, .modal-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero { padding: 24px 22px; margin-bottom: 14px; border-top: 4px solid var(--accent); }
+    .hero h1 { margin: 0 0 10px; font-size: 1.65rem; line-height: 1.25; font-family: var(--font-heading); font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+    .hero p { margin: 6px 0; color: var(--muted); font-size: 0.95rem; }
+    .small { font-size: 0.85rem; color: var(--muted); letter-spacing: 0.01em; }
+    .statusbar { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+    .card { padding: 16px; }
+    .card strong { font-weight: 600; letter-spacing: -0.01em; }
+    .progress-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; border: none; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 999px; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .pill { border: 1px solid var(--line); background: #f8fafc; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 500; transition: all 0.2s ease; }
+    .pill.current { background: var(--accent-2); color: var(--accent); border-color: #c7d2fe; font-weight: 600; }
+    .pill.done { background: var(--ok-light); color: var(--ok); border-color: #a7f3d0; }
+    .activity { padding: 20px; margin-bottom: 16px; transition: box-shadow 0.2s ease; }
+    .activity:hover { box-shadow: var(--shadow-lg); }
+    .activity h2 { margin: 0 0 8px; font-size: 1.2rem; font-family: var(--font-heading); font-weight: 600; letter-spacing: -0.01em; }
+    .activity h3 { margin: 18px 0 8px; font-size: 0.95rem; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: 0.04em; }
+    .activity p { line-height: 1.6; font-size: 0.95rem; }
+    .locked { opacity: 0.65; }
+    .banner { padding: 12px 14px; border-radius: 12px; margin: 12px 0; font-weight: 600; font-size: 0.9rem; line-height: 1.5; }
+    .banner.info { background: var(--accent-2); color: var(--accent); border: 1px solid #c7d2fe; }
+    .banner.success { background: var(--ok-light); color: var(--ok); border: 1px solid #a7f3d0; }
+    .banner.warn { background: var(--warn-light); color: var(--warn); border: 1px solid #fde68a; }
+    .banner.danger { background: var(--danger-light); color: var(--danger); border: 1px solid #fca5a5; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; font-size: 0.9rem; }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 15px; background: #fff;
+      font-family: var(--font-sans); transition: border-color 0.2s ease, box-shadow 0.2s ease; outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-2, .grid-3 { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .option-box { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #f8fafc; margin: 8px 0; transition: border-color 0.2s ease, background 0.2s ease; cursor: pointer; }
+    .option-box:hover { border-color: #c7d2fe; background: var(--accent-2); }
+    .option-box label { font-weight: normal; margin: 0; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 0.95rem; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    button {
+      border: 0; border-radius: 10px; padding: 11px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
+      background: var(--accent); color: white; font-family: var(--font-sans);
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+      box-shadow: 0 1px 3px rgba(79, 70, 229, 0.2);
+    }
+    button:hover { background: #4338ca; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: #f1f5f9; color: var(--text); border: 1.5px solid var(--line); box-shadow: none; }
+    button.secondary:hover { background: #e2e8f0; }
+    button.success { background: var(--ok); box-shadow: 0 1px 3px rgba(5, 150, 105, 0.2); }
+    button.success:hover { background: #047857; }
+    button.warn { background: var(--warn); box-shadow: 0 1px 3px rgba(217, 119, 6, 0.2); }
+    button.warn:hover { background: #b45309; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    .checklist { padding-left: 18px; }
+    .case-block, .subcard { border: 1.5px solid var(--line); background: #f8fafc; border-radius: 12px; padding: 14px; margin-top: 10px; }
+    .case-block strong { color: var(--accent); }
+    .reflection { margin-top: 18px; padding-top: 10px; border-top: 2px dashed var(--line); }
+    .reflect-prompt { font-weight: 600; margin: 14px 0 6px; color: var(--text); }
+    .hidden { display: none; }
+    .pin-entry { margin-top: 12px; }
+    .footer-space { height: 36px; }
+    .fab {
+      position: fixed; right: 14px; bottom: 14px; z-index: 30;
+      width: 56px; height: 56px; border-radius: 50%; font-size: 16px; box-shadow: var(--shadow-lg);
+      font-weight: 700; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    }
+    .fab:hover { background: linear-gradient(135deg, #4338ca, #6366f1); }
+    .modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 40; padding: 14px;
+    }
+    .modal.show { display: flex; }
+    .modal-panel { width: 100%; max-width: 720px; padding: 20px; max-height: 90vh; overflow: auto; }
+    .topline { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .topline h2 { margin: 0; font-family: var(--font-heading); }
+    .mono { font-family: 'SF Mono', 'Fira Code', Consolas, 'Courier New', monospace; font-size: 0.9em; }
+    .tableish { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .tableish td, .tableish th { border: 1px solid var(--line); padding: 10px; vertical-align: top; }
+    .tableish th { background: #f8fafc; font-weight: 600; text-align: left; }
+    .stamp { display: inline-block; padding: 5px 10px; border-radius: 999px; background: var(--accent-2); color: var(--accent); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
+
+    @media (min-width: 700px) {
+      body { padding: 24px; }
+      .hero { padding: 28px 26px; }
+      .statusbar { grid-template-columns: 1.2fr 1fr; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <h1>GI Clinical Reasoning App</h1>
+      <p><strong>Topics:</strong> anal pain, PR bleeding, rectal prolapse, change in bowel habit, dysphagia</p>
+      <p>This mobile-first app is designed for MSc PA clinical reasoning. Students must complete each task, then reflect, before the facilitator gives the PIN for the next activity.</p>
+      <p class="small">Use on phones. Progress is saved on the device browser using local storage.</p>
+    </section>
+
+    <section class="statusbar">
+      <div class="card">
+        <div><strong>Overall progress</strong></div>
+        <div class="progress-wrap" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="small" id="progressText">0 of 11 activities completed</div>
+      </div>
+      <div class="card">
+        <div><strong>Activity map</strong></div>
+        <div class="pill-row" id="pillRow"></div>
+      </div>
+    </section>
+
+    <div id="activities"></div>
+    <div class="footer-space"></div>
+  </div>
+
+  <button class="fab" id="openAdminBtn" title="Facilitator panel">FP</button>
+
+  <div class="modal" id="adminModal">
+    <div class="modal-panel">
+      <div class="topline">
+        <h2>Facilitator Panel</h2>
+        <button class="secondary" id="closeAdminBtn">Close</button>
+      </div>
+      <div id="adminLoginArea">
+        <p class="small">Enter facilitator PIN to unlock the control panel.</p>
+        <label for="adminPin">Facilitator PIN</label>
+        <input id="adminPin" type="password" inputmode="numeric" autocomplete="off" />
+        <div class="btn-row">
+          <button id="adminLoginBtn">Unlock panel</button>
+        </div>
+        <div id="adminLoginMsg" class="small"></div>
+      </div>
+      <div id="adminControls" class="hidden">
+        <div class="banner info">You can reveal the next activity PIN verbally, preview all learner PINs, unlock activities manually, and broadcast a "finish and share" message on this device.</div>
+        <div class="grid-2">
+          <div class="subcard">
+            <h3>Session controls</h3>
+            <div class="btn-row">
+              <button class="warn" id="broadcastBtn">Broadcast finish-and-share</button>
+              <button class="secondary" id="resetDeviceBtn">Reset this device</button>
+            </div>
+            <p class="small">Reset clears saved progress on this device only.</p>
+          </div>
+          <div class="subcard">
+            <h3>PIN list</h3>
+            <div id="pinList"></div>
+          </div>
+        </div>
+        <div class="subcard">
+          <h3>Manual unlock</h3>
+          <div id="manualUnlockList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FACILITATOR_PIN = '1234';
+    const STORAGE_KEY = 'gi_clinical_reasoning_app_v1';
+
+    const activities = [
+      {
+        id: 1,
+        title: 'Triage Simulation',
+        learnerPin: null,
+        minChars: 40,
+        intro: 'You are the first clinician reviewing multiple same-day presentations. Rank urgency, justify it, and outline your first investigation or action for each.',
+        sections: [
+          {
+            heading: 'Vignette set',
+            html: `
+              <div class="case-block"><strong>A.</strong> 68-year-old man with large-volume maroon PR bleeding, dizziness, pallor, HR 118, BP 92/58, and recent NSAID use.</div>
+              <div class="case-block"><strong>B.</strong> 29-year-old woman with severe anal pain during and after defecation, bright blood on tissue, and constipation.</div>
+              <div class="case-block"><strong>C.</strong> 73-year-old woman with a protruding rectal mass after opening bowels, mucus leakage, faecal incontinence, and frailty.</div>
+              <div class="case-block"><strong>D.</strong> 61-year-old man with 3 months of progressive dysphagia, first solids then liquids, unintentional weight loss, and smoking history.</div>
+              <div class="case-block"><strong>E.</strong> 54-year-old woman with altered bowel habit for 8 weeks, iron deficiency anaemia, bloating, and reduced appetite.</div>
+              <div class="case-block"><strong>F.</strong> 44-year-old man with intermittent dysphagia to solids only, no weight loss, heartburn, and episodes of food sticking at the lower sternum.</div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'triage_rank', label: 'Write your triage order from most urgent to least urgent, then justify the first three positions.' },
+          { key: 'triage_action', label: 'For each vignette, state the most likely leading differential and the first investigation or immediate action.' },
+          { key: 'triage_safety', label: 'Which patient most needs escalation and why? Which patient is least likely to need same-day hospital assessment and why?' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Flowchart Building',
+        learnerPin: '2841',
+        minChars: 35,
+        intro: 'Construct a text-based diagnostic algorithm. Use branching logic and explain why each question changes risk or disposition.',
+        sections: [
+          {
+            heading: 'Task',
+            html: `
+              <div class="case-block">Build two mini-flowcharts in prose: one for <strong>PR bleeding</strong> and one for <strong>dysphagia</strong>.</div>
+              <div class="case-block">Suggested clue domains: haemodynamic status, age, blood colour, pain, weight loss, change in bowel habit, anaemia, progressive course, solids versus liquids, reflux history, prolapse symptoms, and red flags.</div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'flow_pr', label: 'Write your PR bleeding flowchart step by step. Start with the first question you would ask and continue until referral or management destination.' },
+          { key: 'flow_dys', label: 'Write your dysphagia flowchart step by step. Include at least one branch that suggests urgent cancer exclusion and one that suggests benign pathology.' },
+          { key: 'flow_meta', label: 'Explain which branch point in each flowchart is the most clinically important and why.' }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Case Tool - Progressive Reveal',
+        learnerPin: '5073',
+        minChars: 35,
+        intro: 'Work through three progressive cases. Commit to your differential before selecting the most likely answer.',
+        sections: [
+          {
+            heading: 'Case 1',
+            html: `
+              <div class="case-block"><strong>Initial presentation:</strong> 66-year-old man with 10 weeks of change in bowel habit, looser stools, intermittent fresh PR bleeding, fatigue, and 5 kg weight loss.</div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_1" value="a"> A. Irritable bowel syndrome</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_1" value="b"> B. Haemorrhoids</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_1" value="c"> C. Colorectal carcinoma</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_1" value="d"> D. Diverticulitis</label></div>
+            `
+          },
+          {
+            heading: 'Case 2',
+            html: `
+              <div class="case-block"><strong>Initial presentation:</strong> 33-year-old woman with sharp anal pain during defecation, ongoing burning pain for 1 hour afterwards, bright blood on wiping, and hard stools.</div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_2" value="a"> A. Anal fissure</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_2" value="b"> B. Crohn's perianal disease</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_2" value="c"> C. Rectal prolapse</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_2" value="d"> D. Internal haemorrhoids</label></div>
+            `
+          },
+          {
+            heading: 'Case 3',
+            html: `
+              <div class="case-block"><strong>Initial presentation:</strong> 59-year-old man with progressive dysphagia now affecting liquids, retrosternal sticking sensation, 7 kg weight loss, and long smoking history.</div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_3" value="a"> A. GORD alone</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_3" value="b"> B. Oesophageal carcinoma</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_3" value="c"> C. Globus sensation</label></div>
+              <div class="option-box"><label><input type="radio" name="mcq_3_3" value="d"> D. Infective oesophagitis</label></div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'case_reasoning', label: 'Before you think about the MCQs, write your own leading differential for each case and list two key discriminating features.' },
+          { key: 'case_invest', label: 'State the most appropriate first-line or urgent investigation pathway for each case and why.' },
+          { key: 'case_manage', label: 'For the case you think is highest risk, outline your immediate referral and safety-netting plan.' }
+        ],
+        mcqs: [
+          { name: 'mcq_3_1' },
+          { name: 'mcq_3_2' },
+          { name: 'mcq_3_3' }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Spot the Mistake',
+        learnerPin: '1926',
+        minChars: 35,
+        intro: 'Read the flawed clerking and identify errors in history, reasoning, risk assessment, investigation, and management.',
+        sections: [
+          {
+            heading: 'Flawed clerking note',
+            html: `
+              <div class="case-block">
+                "52-year-old male with some intermittent trouble swallowing over the last 3 months. Probably reflux related because he also has occasional heartburn. No urgent concerns. No need to ask about weight loss as symptoms are likely benign. Start PPI and review in 6 months. No need for bloods or referral. Patient also mentions looser stools and occasional blood mixed with stool but this is probably haemorrhoids due to age."
+              </div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'mistake_find', label: 'Identify at least eight problems in this note. Use numbered points.' },
+          { key: 'mistake_fix', label: 'Rewrite the note as a safer and more complete assessment.' },
+          { key: 'mistake_risk', label: 'Which omissions are most dangerous from a cancer-pathway perspective, and why?' }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Ranking and Justification',
+        learnerPin: '3457',
+        minChars: 35,
+        intro: 'Rank differentials from most likely to least likely for a given patient profile, then justify the top positions.',
+        sections: [
+          {
+            heading: 'Patient profile',
+            html: `
+              <div class="case-block">47-year-old man with intermittent PR bleeding, altered stool calibre, tenesmus, and 3 months of incomplete evacuation. No severe pain. Mild iron deficiency anaemia on recent bloods.</div>
+              <div class="case-block">Rank the following from most likely to least likely: colorectal carcinoma, haemorrhoids, anal fissure, inflammatory bowel disease, rectal prolapse, diverticular disease, irritable bowel syndrome, colorectal polyp.</div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'rank_order', label: 'Write your ranked list from 1 to 8.' },
+          { key: 'rank_top3', label: 'Justify your top three choices using symptom pattern, risk features, and pathophysiology.' },
+          { key: 'rank_bottom2', label: 'Explain why your bottom two choices are less likely in this specific patient.' }
+        ]
+      },
+      {
+        id: 6,
+        title: 'Investigation Interpreter',
+        learnerPin: '6284',
+        minChars: 35,
+        intro: 'Interpret investigations without being handed the diagnosis. Link results to the most likely pathology and next step.',
+        sections: [
+          {
+            heading: 'Investigation bundle A',
+            html: `
+              <div class="case-block">
+                FBC: Hb 95 g/L, MCV 73 fL. U and E normal. FIT positive. Colonoscopy summary: friable annular lesion in sigmoid colon, biopsied.
+              </div>
+            `
+          },
+          {
+            heading: 'Investigation bundle B',
+            html: `
+              <div class="case-block">
+                OGD summary: distal oesophageal irregular narrowing with malignant-appearing lesion. Histology pending. CT requested for staging.
+              </div>
+            `
+          },
+          {
+            heading: 'Investigation bundle C',
+            html: `
+              <div class="case-block">
+                No blood tests yet. History: severe pain on defecation with streaks of fresh blood, visible linear tear posteriorly on examination, no systemic features.
+              </div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'invest_dx', label: 'State the most likely diagnosis for A, B, and C, and explain which clue is most decisive in each.' },
+          { key: 'invest_next', label: 'State the next investigation or management step for each bundle.' },
+          { key: 'invest_uncertainty', label: 'Where does uncertainty remain, and what would reduce it?' }
+        ]
+      },
+      {
+        id: 7,
+        title: 'Red Flag Spotter',
+        learnerPin: '9135',
+        minChars: 35,
+        intro: 'Mine a realistic referral-style text for red flags. Then classify the urgency correctly.',
+        sections: [
+          {
+            heading: 'Referral text',
+            html: `
+              <div class="case-block">
+                "Dear surgical team, thank you for reviewing this 72-year-old woman. She reports a sense of tissue protruding from the rectum after bowel motions and occasional mucus staining. She also mentions reduced appetite, 4 kg weight loss in 2 months, looser stools than normal, and one episode of dark red bleeding. She feels more tired recently. Her daughter says she has become reluctant to eat because swallowing meat seems difficult and she coughs occasionally during meals. Examination in clinic was limited."
+              </div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'redflags_find', label: 'List every red flag you can identify in the text.' },
+          { key: 'redflags_class', label: 'Classify each red flag as same-day emergency, urgent suspected cancer pathway, urgent specialist review, or routine.' },
+          { key: 'redflags_priority', label: 'What is the single most important hidden danger in this referral, and why might it be overlooked?' }
+        ]
+      },
+      {
+        id: 8,
+        title: 'Management Gap Fill',
+        learnerPin: '4718',
+        minChars: 35,
+        intro: 'Repair an incomplete management plan. Reorder priorities, fill omissions, and explain why sequence matters.',
+        sections: [
+          {
+            heading: 'Incomplete plan',
+            html: `
+              <div class="case-block">
+                Case: 67-year-old man with progressive dysphagia to solids then liquids, weight loss, dehydration risk, and suspected oesophageal malignancy.
+                <br><br>
+                Proposed plan: give antacid, review in 3 months, consider routine OGD, advise softer food, no immediate bloods, no cancer referral yet.
+              </div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'gap_errors', label: 'Identify the problems with the proposed plan.' },
+          { key: 'gap_rebuild', label: 'Write a corrected management plan in the right order.' },
+          { key: 'gap_sequence', label: 'Explain why the sequence of actions matters in this presentation.' }
+        ]
+      },
+      {
+        id: 9,
+        title: 'Clinical Letter Writing',
+        learnerPin: '8362',
+        minChars: 45,
+        intro: 'Write a concise but complete referral letter. Prioritise key history, red flags, examination, and urgency.',
+        sections: [
+          {
+            heading: 'Scenario',
+            html: `
+              <div class="case-block">
+                58-year-old woman with 2 months of change in bowel habit, alternating constipation and loose stool, PR bleeding mixed with stool, abdominal bloating, iron deficiency anaemia, family history of bowel cancer in a first-degree relative, and unintended weight loss.
+              </div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'letter_write', label: 'Write the referral letter to the appropriate service.' },
+          { key: 'letter_rationale', label: 'Explain why your wording and urgency category are appropriate.' },
+          { key: 'letter_safetynet', label: 'Add a short patient-facing safety-net statement you would document.' }
+        ]
+      },
+      {
+        id: 10,
+        title: 'Ethical Dilemma Pause',
+        learnerPin: '5091',
+        minChars: 35,
+        intro: 'Clinical decisions also involve autonomy, capacity, risk communication, and documentation. Work through the ethical tension clearly.',
+        sections: [
+          {
+            heading: 'Dilemma',
+            html: `
+              <div class="case-block">
+                A 71-year-old man with progressive dysphagia, weight loss, and likely oesophageal cancer refuses urgent investigation because he fears a diagnosis and does not want to burden his family. He appears to understand the information but wants to go home.
+              </div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'ethics_framework', label: 'Analyse the case using autonomy, beneficence, non-maleficence, and capacity/documentation.' },
+          { key: 'ethics_conversation', label: 'Write the key points of the conversation you would have with the patient.' },
+          { key: 'ethics_boundary', label: 'What can you do, and what can you not do, if the patient continues to refuse?' }
+        ]
+      },
+      {
+        id: 11,
+        title: 'Pathophysiology Builder',
+        learnerPin: '7436',
+        minChars: 35,
+        intro: 'Link mechanism to symptom and clinical consequence. This turns disease labels into reasoning chains.',
+        sections: [
+          {
+            heading: 'Task',
+            html: `
+              <div class="case-block">Choose <strong>one</strong> of the following and build a mechanism chain from risk factor to symptom to consequence: <strong>colorectal carcinoma</strong>, <strong>anal fissure</strong>, <strong>rectal prolapse</strong>, or <strong>oesophageal carcinoma</strong>.</div>
+              <div class="case-block">Example chain structure: risk factor -> tissue or physiological change -> symptom pattern -> complication or referral implication.</div>
+            `
+          }
+        ],
+        prompts: [
+          { key: 'path_chain', label: 'Write the full mechanism chain.' },
+          { key: 'path_explain', label: 'Explain which step in the chain best explains the patient presentation.' },
+          { key: 'path_clinical', label: 'Explain how the pathophysiology influences investigation choice or urgency.' }
+        ]
+      }
+    ];
+
+    const state = loadState();
+
+    function defaultState() {
+      return {
+        completed: {},
+        unlocked: { 1: true },
+        facilitatorLoggedIn: false,
+        broadcastMessage: '',
+        data: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          completed: parsed.completed || {},
+          unlocked: Object.assign({ 1: true }, parsed.unlocked || {}),
+          facilitatorLoggedIn: false,
+          broadcastMessage: parsed.broadcastMessage || '',
+          data: parsed.data || {}
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      const toSave = {
+        completed: state.completed,
+        unlocked: state.unlocked,
+        broadcastMessage: state.broadcastMessage,
+        data: state.data
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>\"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+    }
+
+    function render() {
+      renderPills();
+      renderProgress();
+      renderActivities();
+      renderAdminLists();
+      saveState();
+    }
+
+    function renderPills() {
+      const pillRow = document.getElementById('pillRow');
+      pillRow.innerHTML = '';
+      const currentId = activities.find(a => state.unlocked[a.id] && !state.completed[a.id])?.id || activities[activities.length - 1].id;
+      activities.forEach(a => {
+        const div = document.createElement('div');
+        div.className = 'pill';
+        if (state.completed[a.id]) div.classList.add('done');
+        else if (a.id === currentId) div.classList.add('current');
+        div.textContent = a.id + '. ' + shortTitle(a.title);
+        pillRow.appendChild(div);
+      });
+    }
+
+    function shortTitle(t) {
+      return t.length > 18 ? t.slice(0, 18) + '...' : t;
+    }
+
+    function renderProgress() {
+      const done = activities.filter(a => state.completed[a.id]).length;
+      const pct = Math.round((done / activities.length) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressText').textContent = `${done} of ${activities.length} activities completed`;
+    }
+
+    function renderActivities() {
+      const container = document.getElementById('activities');
+      container.innerHTML = '';
+
+      if (state.broadcastMessage) {
+        const banner = document.createElement('section');
+        banner.className = 'activity';
+        banner.innerHTML = `<div class="banner warn">${esc(state.broadcastMessage)}</div>`;
+        container.appendChild(banner);
+      }
+
+      activities.forEach(activity => {
+        const unlocked = !!state.unlocked[activity.id];
+        const completed = !!state.completed[activity.id];
+        const section = document.createElement('section');
+        section.className = 'activity' + (unlocked ? '' : ' locked');
+        section.id = `activity_${activity.id}`;
+
+        let html = `
+          <h2>${activity.id}. ${activity.title}</h2>
+          <p>${activity.intro}</p>
+          ${completed ? '<div class="banner success">Completed on this device.</div>' : ''}
+        `;
+
+        if (!unlocked) {
+          html += `
+            <div class="banner info">This activity is locked. Enter the learner PIN when your facilitator gives it.</div>
+            <div class="pin-entry">
+              <label for="unlock_${activity.id}">Learner PIN for activity ${activity.id}</label>
+              <input type="password" id="unlock_${activity.id}" inputmode="numeric" autocomplete="off" />
+              <div class="btn-row">
+                <button onclick="unlockActivity(${activity.id})">Unlock activity</button>
+              </div>
+              <div class="small" id="unlock_msg_${activity.id}"></div>
+            </div>
+          `;
+          section.innerHTML = html;
+          container.appendChild(section);
+          return;
+        }
+
+        activity.sections.forEach(sec => {
+          html += `<h3>${sec.heading}</h3>${sec.html}`;
+        });
+
+        activity.prompts.forEach((p, idx) => {
+          const key = `${activity.id}_${p.key}`;
+          const val = state.data[key] || '';
+          html += `
+            <label for="${key}">${idx + 1}. ${p.label}</label>
+            <textarea id="${key}" oninput="saveField('${key}', this.value)">${esc(val)}</textarea>
+            <div class="small"><span id="count_${key}">${(val || '').length}</span> characters entered</div>
+          `;
+        });
+
+        html += `
+          <div class="reflection">
+            <h3>Reflection box</h3>
+            <div class="reflect-prompt">1. What was the most challenging part of this task and why?</div>
+            <textarea id="${activity.id}_refl_1" oninput="saveField('${activity.id}_refl_1', this.value)">${esc(state.data[`${activity.id}_refl_1`] || '')}</textarea>
+            <div class="small"><span id="count_${activity.id}_refl_1">${(state.data[`${activity.id}_refl_1`] || '').length}</span> characters entered</div>
+
+            <div class="reflect-prompt">2. What would you do differently in clinical practice after completing this?</div>
+            <textarea id="${activity.id}_refl_2" oninput="saveField('${activity.id}_refl_2', this.value)">${esc(state.data[`${activity.id}_refl_2`] || '')}</textarea>
+            <div class="small"><span id="count_${activity.id}_refl_2">${(state.data[`${activity.id}_refl_2`] || '').length}</span> characters entered</div>
+
+            <div class="reflect-prompt">3. What is the one thing you would share with the group right now?</div>
+            <textarea id="${activity.id}_refl_3" oninput="saveField('${activity.id}_refl_3', this.value)">${esc(state.data[`${activity.id}_refl_3`] || '')}</textarea>
+            <div class="small"><span id="count_${activity.id}_refl_3">${(state.data[`${activity.id}_refl_3`] || '').length}</span> characters entered</div>
+          </div>
+
+          <div class="btn-row">
+            <button class="success" onclick="completeActivity(${activity.id})">Mark activity complete</button>
+            <button class="secondary" onclick="scrollToTopSafe()">Back to top</button>
+          </div>
+          <div class="small" id="complete_msg_${activity.id}"></div>
+        `;
+
+        section.innerHTML = html;
+        container.appendChild(section);
+      });
+    }
+
+    function saveField(key, value) {
+      state.data[key] = value;
+      const counter = document.getElementById('count_' + key);
+      if (counter) counter.textContent = String((value || '').length);
+      saveState();
+    }
+
+    function unlockActivity(id) {
+      const activity = activities.find(a => a.id === id);
+      const input = document.getElementById('unlock_' + id);
+      const msg = document.getElementById('unlock_msg_' + id);
+      if (!activity || !input || !msg) return;
+      if (!activity.learnerPin) {
+        state.unlocked[id] = true;
+        msg.textContent = 'This activity does not require a learner PIN.';
+        render();
+        return;
+      }
+      if (input.value.trim() === activity.learnerPin) {
+        state.unlocked[id] = true;
+        msg.textContent = 'PIN accepted. Activity unlocked.';
+        render();
+        setTimeout(() => {
+          const el = document.getElementById('activity_' + id);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+      } else {
+        msg.textContent = 'Incorrect PIN.';
+      }
+      saveState();
+    }
+
+    function validateMcqs(activity) {
+      if (!activity.mcqs || !activity.mcqs.length) return [];
+      const missing = [];
+      activity.mcqs.forEach(m => {
+        const chosen = document.querySelector(`input[name="${m.name}"]:checked`);
+        if (!chosen) missing.push(m.name);
+      });
+      return missing;
+    }
+
+    function validateActivity(activity) {
+      const problems = [];
+      activity.prompts.forEach(p => {
+        const key = `${activity.id}_${p.key}`;
+        const val = (state.data[key] || '').trim();
+        if (val.length < activity.minChars) {
+          problems.push(`Response too short for: ${p.label}`);
+        }
+      });
+      ['1', '2', '3'].forEach(n => {
+        const key = `${activity.id}_refl_${n}`;
+        const val = (state.data[key] || '').trim();
+        if (val.length < 25) problems.push('Reflection answers must be completed before finishing.');
+      });
+      const mcqProblems = validateMcqs(activity);
+      if (mcqProblems.length) problems.push('All MCQ items in this activity must be answered.');
+      return problems;
+    }
+
+    function completeActivity(id) {
+      const activity = activities.find(a => a.id === id);
+      const msg = document.getElementById('complete_msg_' + id);
+      if (!activity || !msg) return;
+      const problems = validateActivity(activity);
+      if (problems.length) {
+        msg.innerHTML = `<span style="color:#b42318;">Please finish the required fields first.</span><br>${problems.map(esc).join('<br>')}`;
+        return;
+      }
+      state.completed[id] = true;
+      msg.innerHTML = '<span style="color:#1f7a3e;">Activity marked complete. Wait for your facilitator to give the PIN for the next task.</span>';
+      saveState();
+      render();
+      const next = activities.find(a => a.id === id + 1);
+      if (next) {
+        setTimeout(() => {
+          const nextEl = document.getElementById('activity_' + next.id);
+          if (nextEl) nextEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      }
+    }
+
+    function renderAdminLists() {
+      const pinList = document.getElementById('pinList');
+      const manualUnlockList = document.getElementById('manualUnlockList');
+      if (!pinList || !manualUnlockList) return;
+
+      pinList.innerHTML = '<table class="tableish"><tr><th>Activity</th><th>Learner PIN</th></tr>' + activities.map(a => {
+        return `<tr><td>${a.id}. ${esc(a.title)}</td><td class="mono">${a.learnerPin ? esc(a.learnerPin) : 'Opens on load'}</td></tr>`;
+      }).join('') + '</table>';
+
+      manualUnlockList.innerHTML = activities.map(a => {
+        return `
+          <div class="subcard">
+            <div><strong>${a.id}. ${esc(a.title)}</strong></div>
+            <div class="small">Status: ${state.unlocked[a.id] ? 'Unlocked' : 'Locked'} | ${state.completed[a.id] ? 'Completed' : 'Not completed'}</div>
+            <div class="btn-row">
+              <button class="secondary" onclick="adminUnlock(${a.id})">Unlock</button>
+              <button class="secondary" onclick="adminLock(${a.id})" ${a.id === 1 ? 'disabled' : ''}>Lock</button>
+              <button class="secondary" onclick="adminMarkComplete(${a.id})">Mark complete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adminUnlock(id) {
+      state.unlocked[id] = true;
+      render();
+    }
+
+    function adminLock(id) {
+      if (id === 1) return;
+      state.unlocked[id] = false;
+      render();
+    }
+
+    function adminMarkComplete(id) {
+      state.completed[id] = true;
+      render();
+    }
+
+    function scrollToTopSafe() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('openAdminBtn').addEventListener('click', () => {
+      document.getElementById('adminModal').classList.add('show');
+    });
+    document.getElementById('closeAdminBtn').addEventListener('click', () => {
+      document.getElementById('adminModal').classList.remove('show');
+    });
+    document.getElementById('adminLoginBtn').addEventListener('click', () => {
+      const pin = document.getElementById('adminPin').value.trim();
+      const msg = document.getElementById('adminLoginMsg');
+      if (pin === FACILITATOR_PIN) {
+        state.facilitatorLoggedIn = true;
+        document.getElementById('adminLoginArea').classList.add('hidden');
+        document.getElementById('adminControls').classList.remove('hidden');
+        msg.textContent = '';
+        renderAdminLists();
+      } else {
+        msg.textContent = 'Incorrect facilitator PIN.';
+      }
+    });
+
+    document.getElementById('broadcastBtn').addEventListener('click', () => {
+      state.broadcastMessage = 'Finish your current answer, complete the reflection box, and prepare to share one point with the group.';
+      render();
+    });
+
+    document.getElementById('resetDeviceBtn').addEventListener('click', () => {
+      const yes = window.confirm('Reset progress on this device?');
+      if (!yes) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
+    render();
+  </script>
+</body>
+</html>
